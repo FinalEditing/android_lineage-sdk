@@ -1458,6 +1458,17 @@ public final class LineageSettings {
                 new InclusiveIntegerRangeValidator(70, 100);
 
         /**
+         * Whether manual bypass charging is enabled.
+         * The value is boolean (1 or 0).
+         */
+        public static final String CHARGING_CONTROL_BYPASS_ENABLED =
+                "charging_control_bypass_enabled";
+
+        /** @hide */
+        public static final Validator CHARGING_CONTROL_BYPASS_ENABLED_VALIDATOR =
+                sBooleanValidator;
+
+        /**
          * Fast charging mode
          */
         public static final String FAST_CHARGE_MODE = "fast_charge_mode";
@@ -2259,6 +2270,8 @@ public final class LineageSettings {
             VALIDATORS.put(CHARGING_CONTROL_START_TIME, CHARGING_CONTROL_START_TIME_VALIDATOR);
             VALIDATORS.put(CHARGING_CONTROL_TARGET_TIME, CHARGING_CONTROL_TARGET_TIME_VALIDATOR);
             VALIDATORS.put(CHARGING_CONTROL_LIMIT, CHARGING_CONTROL_LIMIT_VALIDATOR);
+            VALIDATORS.put(CHARGING_CONTROL_BYPASS_ENABLED,
+                    CHARGING_CONTROL_BYPASS_ENABLED_VALIDATOR);
             VALIDATORS.put(FAST_CHARGE_MODE, FAST_CHARGE_MODE_VALIDATOR);
             VALIDATORS.put(BATTERY_LIGHT_ENABLED, BATTERY_LIGHT_ENABLED_VALIDATOR);
             VALIDATORS.put(BATTERY_LIGHT_FULL_CHARGE_DISABLED,

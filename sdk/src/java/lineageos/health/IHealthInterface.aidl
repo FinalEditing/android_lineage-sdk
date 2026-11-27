@@ -27,6 +27,10 @@ interface IHealthInterface {
     boolean resetChargingControl();
     boolean allowFineGrainedSettings();
 
+    boolean isBypassChargingSupported();
+    boolean getBypassChargingEnabled();
+    boolean setBypassChargingEnabled(boolean enabled);
+
     boolean isFastChargeSupported();
     int[] getSupportedFastChargeModes();
     int getFastChargeMode();

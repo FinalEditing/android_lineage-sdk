@@ -285,6 +285,52 @@ public class HealthInterface {
     }
 
     /**
+     * Returns whether manual bypass charging is supported by the hardware and kernel
+     *
+     * @return true if bypass charging is supported
+     */
+    public boolean isBypassChargingSupported() {
+        try {
+            return checkService() && sService.isBypassChargingSupported();
+        } catch (RemoteException e) {
+            Log.e(TAG, e.getLocalizedMessage(), e);
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns whether manual bypass charging is currently enabled
+     *
+     * @return true if manual bypass charging is enabled
+     */
+    public boolean getBypassChargingEnabled() {
+        try {
+            return checkService() && sService.getBypassChargingEnabled();
+        } catch (RemoteException e) {
+            Log.e(TAG, e.getLocalizedMessage(), e);
+        }
+
+        return false;
+    }
+
+    /**
+     * Enables or disables manual bypass charging
+     *
+     * @param enabled whether manual bypass charging should be enabled
+     * @return true if the bypass charging state was successfully updated
+     */
+    public boolean setBypassChargingEnabled(boolean enabled) {
+        try {
+            return checkService() && sService.setBypassChargingEnabled(enabled);
+        } catch (RemoteException e) {
+            Log.e(TAG, e.getLocalizedMessage(), e);
+        }
+
+        return false;
+    }
+
+    /**
      * Returns whether fast charge is supported
      *
      * @return true if fast charge is supported

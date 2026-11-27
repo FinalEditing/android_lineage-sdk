@@ -162,6 +162,21 @@ public class HealthInterfaceService extends LineageSystemService {
         }
 
         @Override
+        public boolean isBypassChargingSupported() {
+            return mCCC.isBypassChargingSupported();
+        }
+
+        @Override
+        public boolean getBypassChargingEnabled() {
+            return mCCC.isBypassChargingEnabled();
+        }
+
+        @Override
+        public boolean setBypassChargingEnabled(boolean enabled) {
+            return mCCC.setBypassChargingEnabled(enabled);
+        }
+
+        @Override
         public boolean isFastChargeSupported() {
             return mFCC.isSupported();
         }
