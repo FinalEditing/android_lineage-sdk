@@ -21,9 +21,11 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.BatteryManager;
+import android.os.Binder;
 import android.os.Handler;
 import android.os.RemoteException;
 import android.os.ServiceManager;
+import android.provider.Settings;
 import android.text.format.DateUtils;
 import android.util.Log;
 
@@ -71,9 +73,12 @@ public class ChargingControlController extends LineageHealthFeature {
             LineageSettings.System.CHARGING_CONTROL_BYPASS_ENABLED);
 
     // Internal state
+    private static final String BYPASS_CHARGING_ACTIVE_SETTING = "lineage_bypass_charging_active";
     private float mBatteryPct;
     private boolean mIsPowerConnected;
+    private boolean mIsPluggedIn;
     private boolean mIsControlCancelledOnce;
+    private Boolean mLastPublishedBypassActive;
 
     // Current selected provider
     private ChargingControlProvider mCurrentProvider;
@@ -175,6 +180,34 @@ public class ChargingControlController extends LineageHealthFeature {
             } catch (Exception ex) {
                 Log.e(TAG, "Failed to set hardware charging enabled=" + enabled, ex);
             }
+        }
+    }
+
+    private boolean isHardwareChargingEnabled() {
+        if (mChargingControl == null) {
+            return true;
+        }
+        try {
+            return mChargingControl.getChargingEnabled();
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to read hardware charging state", e);
+            return true;
+        }
+    }
+
+    private void updateBypassActiveState(boolean active) {
+        if (mLastPublishedBypassActive != null && mLastPublishedBypassActive == active) {
+            return;
+        }
+        mLastPublishedBypassActive = active;
+        final long ident = Binder.clearCallingIdentity();
+        try {
+            Settings.Global.putInt(mContentResolver, BYPASS_CHARGING_ACTIVE_SETTING,
+                    active ? 1 : 0);
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to publish bypass active state=" + active, e);
+        } finally {
+            Binder.restoreCallingIdentity(ident);
         }
     }
 
@@ -284,6 +317,8 @@ public class ChargingControlController extends LineageHealthFeature {
             mIsControlCancelledOnce = false;
         }
 
+        mIsPluggedIn = battPlugged != 0;
+
         if (mCurrentProvider.requiresBatteryLevelMonitoring()) {
             mIsPowerConnected = true;
         } else {
@@ -344,10 +379,12 @@ public class ChargingControlController extends LineageHealthFeature {
 
         if (isBypassChargingEnabled()) {
             setHardwareChargingEnabled(false);
+            updateBypassActiveState(mIsPluggedIn);
             return;
         }
 
         mCurrentProvider.reset();
+        updateBypassActiveState(false);
     }
 
     protected void setChargingCancelledOnce() {
@@ -375,6 +412,7 @@ public class ChargingControlController extends LineageHealthFeature {
 
         mCurrentProvider.disable();
         mChargingNotification.cancel();
+        updateBypassActiveState(false);
     }
 
     private void onPowerConnected() {
@@ -393,11 +431,20 @@ public class ChargingControlController extends LineageHealthFeature {
             mBattReceiver = null;
         }
 
+        mIsPluggedIn = false;
+        mIsPowerConnected = false;
+
         // On disconnected, reset internal state
         resetInternalState();
     }
 
     private void onPowerStatus(boolean enable) {
+        if (!enable) {
+            mIsPluggedIn = false;
+            mIsPowerConnected = false;
+            updateBypassActiveState(false);
+        }
+
         // Don't do anything if neither charging control nor manual bypass is enabled
         if (!isEnabled() && !isBypassChargingEnabled()) {
             return;
@@ -477,12 +524,14 @@ public class ChargingControlController extends LineageHealthFeature {
                 mAlarmBroadcastReceiver = null;
             }
             setHardwareChargingEnabled(false);
+            updateBypassActiveState(mIsPluggedIn);
             return;
         }
 
         if (!isEnabled() || mIsControlCancelledOnce || !mIsPowerConnected) {
             mCurrentProvider.disable();
             mChargingNotification.cancel();
+            updateBypassActiveState(false);
             return;
         }
 
@@ -529,6 +578,10 @@ public class ChargingControlController extends LineageHealthFeature {
                 mAlarmBroadcastReceiver = null;
             }
         }
+
+        final boolean bypassActive = mIsPluggedIn && isBypassChargingSupported()
+                && !isHardwareChargingEnabled();
+        updateBypassActiveState(bypassActive);
     }
 
     /**
@@ -616,8 +669,10 @@ public class ChargingControlController extends LineageHealthFeature {
         pw.println("ChargingControlController State:");
         pw.println("  mIsEnabled: " + mIsEnabled);
         pw.println("  mIsBypassEnabled: " + mIsBypassEnabled);
+        pw.println("  mLastPublishedBypassActive: " + mLastPublishedBypassActive);
         pw.println("  mBatteryPct: " + mBatteryPct);
         pw.println("  mIsPowerConnected: " + mIsPowerConnected);
+        pw.println("  mIsPluggedIn: " + mIsPluggedIn);
         pw.println("  mIsNotificationPosted: " + mChargingNotification.isPosted());
         pw.println("  mIsDoneNotification: " + mChargingNotification.isDoneNotification());
         pw.println("  mIsControlCancelledOnce: " + mIsControlCancelledOnce);
