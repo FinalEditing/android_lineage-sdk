@@ -36,7 +36,11 @@ public class DeviceKeysConstants {
         NOTIFICATIONS,
         QS_PANEL,
         AMBIENT_DISPLAY,
-        SYSTEM_POPUP;
+        SYSTEM_POPUP,
+        POWER_MENU,
+        CONTEXTUAL_SEARCH,
+        SILENCE_CALL,
+        LAUNCH_APP;
 
         public static Action fromIntSafe(int id) {
             if (id < NOTHING.ordinal() || id >= Action.values().length) {
@@ -49,6 +53,29 @@ public class DeviceKeysConstants {
             return fromIntSafe(LineageSettings.System.getIntForUser(cr,
                     setting, def.ordinal(), UserHandle.USER_CURRENT));
         }
+    }
+
+    public static final Action QUICK_TAP_DEFAULT_ACTION = Action.SCREENSHOT;
+
+    public static boolean canQuickTapRunWithScreenOff(Action action) {
+        switch (action) {
+            case PLAY_PAUSE_MUSIC:
+            case CYCLE_RINGER_MODE:
+            case TORCH:
+            case AMBIENT_DISPLAY:
+            case SILENCE_CALL:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    public static String getLaunchAppSetting(String setting) {
+        return setting + "_launch_app";
+    }
+
+    public static String getLaunchShortcutSetting(String setting) {
+        return setting + "_launch_shortcut";
     }
 
     // Masks for checking presence of hardware keys.

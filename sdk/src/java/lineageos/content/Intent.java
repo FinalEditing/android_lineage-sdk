@@ -65,4 +65,22 @@ public class Intent {
      */
     public static final String ACTION_INITIALIZE_LIVEDISPLAY =
             "lineageos.intent.action.INITIALIZE_LIVEDISPLAY";
+
+    /**
+     * Broadcast action: notify the system that the user has performed the Quick Tap gesture.
+     * Broadcast should be protected to receivers holding the
+     * {@link Manifest.permission#STATUS_BAR_SERVICE} permission.
+     *
+     * @see #EXTRA_QUICK_TAP_HAPTIC_EFFECT
+     */
+    public static final String ACTION_QUICK_TAP =
+            "lineageos.intent.action.QUICK_TAP";
+
+    /**
+     * This field is part of the intent {@link #ACTION_QUICK_TAP}.
+     * Intent extra field specifying the {@link android.os.VibrationEffect} predefined effect ID
+     * to play if the action could run.
+     */
+    public static final String EXTRA_QUICK_TAP_HAPTIC_EFFECT =
+            "lineageos.intent.extra.QUICK_TAP_HAPTIC_EFFECT";
 }

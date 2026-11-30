@@ -374,7 +374,7 @@ public final class LineageSettings {
             new InclusiveIntegerRangeValidator(0, 86400);
 
     private static final Validator sHardwareKeyActionvalidator =
-            new InclusiveIntegerRangeValidator(0, 21);
+            new InclusiveIntegerRangeValidator(0, 25);
 
     private static final Validator sAlwaysTrueValidator = new Validator() {
         @Override
@@ -1291,6 +1291,40 @@ public final class LineageSettings {
         /** @hide */
         public static final Validator KEY_SHAKE_GESTURE_ACTION_VALIDATOR =
                 new InclusiveIntegerRangeValidator(0, 21);
+
+        /**
+         * Action to perform when Quick Tap gesture is detected.
+         * (See KEY_HOME_LONG_PRESS_ACTION for valid values, plus:
+         *  22 - Power Menu
+         *  23 - Contextual Search
+         *  24 - Silence Call
+         *  25 - Launch App)
+         */
+        public static final String KEY_QUICK_TAP_ACTION = "key_quick_tap_action";
+
+        /** @hide */
+        public static final Validator KEY_QUICK_TAP_ACTION_VALIDATOR =
+                sHardwareKeyActionvalidator;
+
+        /**
+         * Flattened ComponentName of the app to launch for Quick Tap's LAUNCH_APP action.
+         */
+        public static final String KEY_QUICK_TAP_ACTION_LAUNCH_APP =
+                "key_quick_tap_action_launch_app";
+
+        /** @hide */
+        public static final Validator KEY_QUICK_TAP_ACTION_LAUNCH_APP_VALIDATOR =
+                sAlwaysTrueValidator;
+
+        /**
+         * Shortcut ID to launch for Quick Tap's LAUNCH_APP action, or empty for the app itself.
+         */
+        public static final String KEY_QUICK_TAP_ACTION_LAUNCH_SHORTCUT =
+                "key_quick_tap_action_launch_shortcut";
+
+        /** @hide */
+        public static final Validator KEY_QUICK_TAP_ACTION_LAUNCH_SHORTCUT_VALIDATOR =
+                sAlwaysTrueValidator;
 
         /**
          * Whether to wake the screen with the home key, the value is boolean.
@@ -2250,6 +2284,11 @@ public final class LineageSettings {
             VALIDATORS.put(KEY_EDGE_LONG_SWIPE_ACTION, KEY_EDGE_LONG_SWIPE_ACTION_VALIDATOR);
             VALIDATORS.put(KEY_THREE_FINGERS_SWIPE_ACTION, KEY_THREE_FINGERS_SWIPE_ACTION_VALIDATOR);
             VALIDATORS.put(KEY_SHAKE_GESTURE_ACTION, KEY_SHAKE_GESTURE_ACTION_VALIDATOR);
+            VALIDATORS.put(KEY_QUICK_TAP_ACTION, KEY_QUICK_TAP_ACTION_VALIDATOR);
+            VALIDATORS.put(KEY_QUICK_TAP_ACTION_LAUNCH_APP,
+                    KEY_QUICK_TAP_ACTION_LAUNCH_APP_VALIDATOR);
+            VALIDATORS.put(KEY_QUICK_TAP_ACTION_LAUNCH_SHORTCUT,
+                    KEY_QUICK_TAP_ACTION_LAUNCH_SHORTCUT_VALIDATOR);
             VALIDATORS.put(HOME_WAKE_SCREEN, HOME_WAKE_SCREEN_VALIDATOR);
             VALIDATORS.put(ASSIST_WAKE_SCREEN, ASSIST_WAKE_SCREEN_VALIDATOR);
             VALIDATORS.put(APP_SWITCH_WAKE_SCREEN, APP_SWITCH_WAKE_SCREEN_VALIDATOR);
